@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="A simple, phone-friendly outfit planner and digital wardrobe.">
+  <title>Fit Shuffle — Outfit Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="Fit Shuffle home"><span class="mark">F</span><span>FIT <b>SHUFFLE</b></span></a>
+      <button class="icon-button" id="exportBtn" type="button" title="Export backup" aria-label="Export backup">↗</button>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView" data-view="home">
+        <div class="hero">
+          <p class="eyebrow">YOUR DIGITAL WARDROBE</p>
+          <h1>Make a fit.<br><span>Make it yours.</span></h1>
+          <p class="muted">Save your clothes, build outfit boards, and keep the details in one place.</p>
+          <button class="primary" data-go="wardrobe">+ Add a clothing item</button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR STYLE</p><h2>Quick studio</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="wardrobe"><span class="quick-icon">▦</span><strong>My wardrobe</strong><small id="itemCount">0 items saved</small></button>
+          <button class="quick-card" data-go="studio"><span class="quick-icon">✳</span><strong>Outfit studio</strong><small>Build a look board</small></button>
+          <button class="quick-card" data-go="saved"><span class="quick-icon">♡</span><strong>Saved outfits</strong><small id="outfitCount">0 outfits</small></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">RECENTLY ADDED</p><h2>Latest pieces</h2></div><button class="text-button" data-go="wardrobe">View all ↗</button></div>
+        <div id="recentItems" class="item-grid empty-grid"><div class="empty-state">Your next favourite outfit starts here.</div></div>
+      </section>
+
+      <section class="view" id="wardrobeView" data-view="wardrobe">
+        <div class="page-heading"><p class="eyebrow">THE CLOSET</p><h1>My wardrobe</h1><p class="muted">One photo per item. Add the details that matter to you.</p></div>
+        <form id="itemForm" class="panel form-panel">
+          <input type="hidden" id="editId">
+          <div class="form-title"><h2 id="formHeading">Add a piece</h2><span class="pill">MAX 1 PHOTO</span></div>
+          <label class="photo-drop" for="itemPhoto"><span class="photo-symbol">＋</span><strong id="photoLabel">Add one photo</strong><small>Front view works best · JPG, PNG or WebP</small><img id="photoPreview" alt="Selected clothing preview" hidden></label>
+          <input id="itemPhoto" type="file" accept="image/*" class="visually-hidden">
+          <div class="cutout-tools" id="cutoutTools" hidden>
+            <div class="cutout-copy"><strong>Cut out the background</strong><small>Best with a plain, contrasting background. Processing stays on this device.</small></div>
+            <label class="field">Removal strength <span id="toleranceValue">38</span><input id="tolerance" type="range" min="10" max="100" value="38"></label>
+            <div class="cutout-actions"><button class="secondary" id="removeBgBtn" type="button">Remove background</button><button class="secondary" id="undoBgBtn" type="button" hidden>Undo cutout</button></div>
+            <p class="tiny muted" id="cutoutStatus" aria-live="polite">This simple tool works best on plain backgrounds; complex backgrounds may need manual editing.</p>
+          </div>
+          <div class="form-grid">
+            <label class="field full">Item name *<input id="itemName" maxlength="70" placeholder="e.g. Burgundy leather jacket" required></label>
+            <label class="field">Category *<select id="itemCategory" required><option value="Tops">Tops</option><option value="Outerwear">Outerwear</option><option value="Bottoms">Bottoms</option><option value="Shoes">Shoes</option><option value="Accessories">Accessories</option><option value="Bags">Bags</option><option value="Other">Other</option></select></label>
+            <label class="field">Main colour<input id="itemColor" maxlength="35" placeholder="e.g. burgundy"></label>
+            <label class="field">Size<input id="itemSize" maxlength="20" placeholder="e.g. M, EU 38"></label>
+            <label class="field">Fit<select id="itemFit"><option value="Not specified">Not specified</option><option>Oversized</option><option>Relaxed</option><option>Regular</option><option>Slim</option><option>Wide-leg</option><option>Cropped</option></select></label>
+            <label class="field">Brand (optional)<input id="itemBrand" maxlength="40" placeholder="Brand"></label>
+            <label class="field">Material (optional)<input id="itemMaterial" maxlength="50" placeholder="e.g. faux leather"></label>
+            <label class="field full">Notes<textarea id="itemNotes" maxlength="300" rows="3" placeholder="How it fits, styling ideas, what it goes with…"></textarea></label>
+          </div>
+          <div class="form-actions"><button class="primary" type="submit" id="saveItemBtn">Save to wardrobe</button><button class="secondary" type="button" id="cancelEditBtn" hidden>Cancel edit</button></div>
+          <p class="tiny muted">Photos and wardrobe data stay in this browser on this device. Export a backup before switching devices.</p>
+        </form>
+        <div class="section-heading"><div><p class="eyebrow">ALL YOUR PIECES</p><h2>Closet inventory</h2></div><span class="pill" id="wardrobeCount">0 PIECES</span></div>
+        <div class="filter-row"><input id="searchItems" placeholder="Search your closet…" aria-label="Search wardrobe"><select id="filterCategory" aria-label="Filter by category"><option value="All">All categories</option><option>Tops</option><option>Outerwear</option><option>Bottoms</option><option>Shoes</option><option>Accessories</option><option>Bags</option><option>Other</option></select></div>
+        <div id="wardrobeGrid" class="item-grid"><div class="empty-state">No pieces yet. Add your first one above.</div></div>
+      </section>
+
+      <section class="view" id="studioView" data-view="studio">
+        <div class="page-heading"><p class="eyebrow">MIX / MATCH / SAVE</p><h1>Outfit studio</h1><p class="muted">Tap pieces to add them to your board. Drag them around and resize them.</p></div>
+        <div class="studio-controls panel"><label class="field">Outfit name<input id="outfitName" maxlength="60" placeholder="e.g. Burgundy & denim"></label><label class="field">Board background<select id="boardBackground"><option value="#e9e7e2">Warm grey</option><option value="#f7f5ef">Cream</option><option value="#dfe5e6">Cool grey</option><option value="#d7d0ca">Taupe</option><option value="#1e2022">Graphite</option></select></label><div class="form-actions"><button class="primary" id="saveOutfitBtn" type="button">Save outfit</button><button class="secondary" id="clearBoardBtn" type="button">Clear board</button></div></div>
+        <div class="board-wrap"><div id="outfitBoard" class="outfit-board" aria-label="Outfit moodboard"><div class="board-placeholder" id="boardPlaceholder"><span>YOUR OUTFIT BOARD</span><small>Add items below to start arranging your look.</small></div></div></div>
+        <div class="section-heading"><div><p class="eyebrow">PICK YOUR PIECES</p><h2>Tap to add</h2></div><span class="pill" id="boardCount">0 ON BOARD</span></div>
+        <div id="studioItems" class="item-grid"><div class="empty-state">Add clothes to your wardrobe first.</div></div>
+        <p class="tiny muted">Tip: drag an item to move it. Use the corner handle to resize it. On a phone, tap and drag carefully.</p>
+      </section>
+
+      <section class="view" id="savedView" data-view="saved">
+        <div class="page-heading"><p class="eyebrow">YOUR LOOKBOOK</p><h1>Saved outfits</h1><p class="muted">Your outfit ideas, ready when you need them.</p></div>
+        <div id="savedGrid" class="saved-grid"><div class="empty-state">Saved outfits will appear here.</div></div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-button active" data-go="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-button" data-go="wardrobe"><span>▦</span><small>Wardrobe</small></button>
+      <button class="nav-button" data-go="studio"><span>✳</span><small>Studio</small></button>
+      <button class="nav-button" data-go="saved"><span>♡</span><small>Saved</small></button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
